@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PMS Navigation Prototype</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            color: #2d3748;
+        }
+
+        /* Top Navigation Bar */
+        .top-nav {
+            background: #ffffff;
+            border-bottom: 1px solid #e2e8f0;
+            padding: 0 24px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            font-size: 20px;
+            font-weight: 700;
+            color: #4c51bf;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .top-actions {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .quick-action-btn {
+            background: #4c51bf;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .quick-action-btn:hover {
+            background: #434190;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(76, 81, 191, 0.3);
+        }
+
+        .search-bar {
+            position: relative;
+            margin-right: 12px;
+        }
+
+        .search-bar input {
+            padding: 8px 12px 8px 36px;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            width: 280px;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #4c51bf;
+            box-shadow: 0 0 0 3px rgba(76, 81, 191, 0.1);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #a0aec0;
+        }
+
+        .user-menu {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        /* Side Navigation */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 64px;
+            width: 260px;
+            height: calc(100vh - 64px);
+            background: #ffffff;
+            border-right: 1px solid #e2e8f0;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-section {
+            margin-bottom: 24px;
+        }
+
+        .nav-section-title {
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #a0aec0;
+            padding: 0 20px;
+            margin-bottom: 8px;
+            letter-spacing: 0.5px;
+        }
+
+        .nav-item {
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #4a5568;
+            cursor: pointer;
+            transition: all 0.2s;
+            position: relative;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .nav-item:hover {
+            background: #f7fafc;
+            color: #4c51bf;
+        }
+
+        .nav-item.active {
+            background: #edf2f7;
+            color: #4c51bf;
+            border-right: 3px solid #4c51bf;
+        }
+
+        .nav-item-icon {
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .nav-item-badge {
+            margin-left: auto;
+            background: #fc8181;
+            color: white;
+            font-size: 11px;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .submenu {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            background: #f7fafc;
+        }
+
+        .submenu.open {
+            max-height: 500px;
+        }
+
+        .submenu-item {
+            padding: 8px 20px 8px 52px;
+            font-size: 13px;
+            color: #718096;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .submenu-item:hover {
+            color: #4c51bf;
+            background: #edf2f7;
+        }
+
+        .submenu-item.active {
+            color: #4c51bf;
+            font-weight: 600;
+        }
+
+        .expand-icon {
+            margin-left: auto;
+            transition: transform 0.3s;
+            font-size: 12px;
+        }
+
+        .expand-icon.open {
+            transform: rotate(90deg);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            margin-left: 260px;
+            margin-top: 64px;
+            padding: 24px;
+            min-height: calc(100vh - 64px);
+        }
+
+        /* Breadcrumbs */
+        .breadcrumbs {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #718096;
+        }
+
+        .breadcrumb-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+
+        .breadcrumb-item:hover {
+            color: #4c51bf;
+        }
+
+        .breadcrumb-item.current {
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        /* Content Card */
+        .content-card {
+            background: white;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .content-title {
+            font-size: 24px;
+            font-weight: 700;
+            color: #2d3748;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            border-bottom: 1px solid #e2e8f0;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            padding: 12px 20px;
+            cursor: pointer;
+            color: #718096;
+            font-weight: 500;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .tab:hover {
+            color: #4c51bf;
+        }
+
+        .tab.active {
+            color: #4c51bf;
+            border-bottom-color: #4c51bf;
+        }
+
+        /* Action Buttons */
+        .action-btn {
+            padding: 8px 16px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .action-btn:hover {
+            border-color: #4c51bf;
+            color: #4c51bf;
+            box-shadow: 0 2px 8px rgba(76, 81, 191, 0.15);
+        }
+
+        .action-btn.primary {
+            background: #4c51bf;
+            color: white;
+            border-color: #4c51bf;
+        }
+
+        .action-btn.primary:hover {
+            background: #434190;
+        }
+
+        /* Demo Content */
+        .demo-section {
+            padding: 40px 0;
+        }
+
+        .demo-title {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #2d3748;
+        }
+
+        .demo-text {
+            color: #718096;
+            line-height: 1.6;
+            margin-bottom: 12px;
+        }
+
+        .workflow-card {
+            background: #f7fafc;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            padding: 20px;
+            margin: 12px 0;
+        }
+
+        .workflow-step {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 8px 0;
+            font-size: 14px;
+        }
+
+        .workflow-step-num {
+            width: 28px;
+            height: 28px;
+            background: #4c51bf;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        .highlight {
+            background: #fef5e7;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-weight: 600;
+            color: #d69e2e;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.3s;
+            }
+
+            .sidebar.mobile-open {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .search-bar input {
+                width: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Top Navigation -->
+    <div class="top-nav">
+        <div class="logo">
+            <div class="logo-icon">PM</div>
+            ProjectManager
+        </div>
+        <div class="top-actions">
+            <div class="search-bar">
+                <span class="search-icon">🔍</span>
+                <input type="text" placeholder="Search projects, tasks, clients...">
+            </div>
+            <button class="quick-action-btn" onclick="showNotification('New Project')">
+                ➕ New Project
+            </button>
+            <div class="user-menu" title="User Menu">JD</div>
+        </div>
+    </div>
+
+    <!-- Side Navigation -->
+    <div class="sidebar">
+        <div class="nav-section">
+            <div class="nav-section-title">Main</div>
+            <div class="nav-item active" onclick="navigate('dashboard')">
+                <span class="nav-item-icon">📊</span>
+                Dashboard
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Work</div>
+            <div class="nav-item" onclick="toggleSubmenu('projects')">
+                <span class="nav-item-icon">📁</span>
+                Projects
+                <span class="nav-item-badge">12</span>
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="projects-submenu">
+                <div class="submenu-item" onclick="navigate('projects-all')">All Projects</div>
+                <div class="submenu-item" onclick="navigate('projects-active')">Active Projects</div>
+                <div class="submenu-item" onclick="navigate('projects-archived')">Archived</div>
+                <div class="submenu-item" onclick="navigate('projects-new')">➕ Create New</div>
+            </div>
+
+            <div class="nav-item" onclick="toggleSubmenu('tasks')">
+                <span class="nav-item-icon">✓</span>
+                Tasks
+                <span class="nav-item-badge">8</span>
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="tasks-submenu">
+                <div class="submenu-item" onclick="navigate('tasks-my')">My Tasks</div>
+                <div class="submenu-item" onclick="navigate('tasks-team')">Team Tasks</div>
+                <div class="submenu-item" onclick="navigate('tasks-overdue')">Overdue</div>
+                <div class="submenu-item" onclick="navigate('tasks-new')">➕ Create Task</div>
+            </div>
+
+            <div class="nav-item" onclick="navigate('documents')">
+                <span class="nav-item-icon">📄</span>
+                Documents
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Business</div>
+            <div class="nav-item" onclick="toggleSubmenu('clients')">
+                <span class="nav-item-icon">👥</span>
+                Clients
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="clients-submenu">
+                <div class="submenu-item" onclick="navigate('clients-all')">All Clients</div>
+                <div class="submenu-item" onclick="navigate('clients-active')">Active</div>
+                <div class="submenu-item" onclick="navigate('clients-new')">➕ Add Client</div>
+            </div>
+
+            <div class="nav-item" onclick="toggleSubmenu('payments')">
+                <span class="nav-item-icon">💳</span>
+                Payments
+                <span class="expand-icon">▶</span>
+            </div>
+            <div class="submenu" id="payments-submenu">
+                <div class="submenu-item" onclick="navigate('payments-records')">Payment Records</div>
+                <div class="submenu-item" onclick="navigate('payments-pending')">Pending</div>
+                <div class="submenu-item" onclick="navigate('payments-reports')">Reports</div>
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Insights</div>
+            <div class="nav-item" onclick="navigate('reports')">
+                <span class="nav-item-icon">📈</span>
+                Reports
+            </div>
+            <div class="nav-item" onclick="navigate('analytics')">
+                <span class="nav-item-icon">📉</span>
+                Analytics
+            </div>
+        </div>
+
+        <div class="nav-section">
+            <div class="nav-section-title">Settings</div>
+            <div class="nav-item" onclick="navigate('team')">
+                <span class="nav-item-icon">👤</span>
+                Team
+            </div>
+            <div class="nav-item" onclick="navigate('settings')">
+                <span class="nav-item-icon">⚙️</span>
+                Settings
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <div class="breadcrumbs">
+            <span class="breadcrumb-item">🏠 Home</span>
+            <span>›</span>
+            <span class="breadcrumb-item current">Dashboard</span>
+        </div>
+
+        <div class="content-card">
+            <div class="content-header">
+                <h1 class="content-title">Dashboard Overview</h1>
+                <div>
+                    <button class="action-btn">📅 This Week</button>
+                    <button class="action-btn">📊 Export</button>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <div class="tab active">Overview</div>
+                <div class="tab">Projects</div>
+                <div class="tab">Tasks</div>
+                <div class="tab">Activity</div>
+            </div>
+
+            <div class="demo-section">
+                <div class="demo-title">📍 Navigation Structure</div>
+                <div class="demo-text">
+                    This prototype demonstrates a <strong>two-tier navigation system</strong> optimized for project management workflows:
+                </div>
+                
+                <div class="workflow-card">
+                    <strong>Navigation Hierarchy:</strong><br><br>
+                    <strong>Level 1 - Top Bar:</strong> Global actions, search, quick create<br>
+                    <strong>Level 2 - Sidebar:</strong> Main sections with expandable submenus<br>
+                    <strong>Level 3 - Breadcrumbs:</strong> Current location context<br>
+                    <strong>Level 4 - Tabs:</strong> Section-specific views
+                </div>
+
+                <div class="demo-title" style="margin-top: 32px;">🎯 Example User Flows</div>
+                
+                <div class="workflow-card">
+                    <strong>Flow 1: Create a New Project</strong>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">1</span>
+                        Click <span class="highlight">➕ New Project</span> in top bar (fastest)
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">2</span>
+                        OR: Navigate to <span class="highlight">Projects</span> → <span class="highlight">Create New</span>
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">3</span>
+                        Fill project details, assign client, set timeline
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">4</span>
+                        Redirected to Project Details with tabs: Tasks | Files | Progress
+                    </div>
+                </div>
+
+                <div class="workflow-card">
+                    <strong>Flow 2: View Payment History for a Client</strong>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">1</span>
+                        Navigate to <span class="highlight">Clients</span> → <span class="highlight">All Clients</span>
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">2</span>
+                        Select specific client from list
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">3</span>
+                        In Client Details, click <span class="highlight">Payments</span> tab
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">4</span>
+                        View payment history, filter by date, export report
+                    </div>
+                </div>
+
+                <div class="workflow-card">
+                    <strong>Flow 3: Upload Document to Project</strong>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">1</span>
+                        Navigate to <span class="highlight">Projects</span> → <span class="highlight">Active Projects</span>
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">2</span>
+                        Select target project
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">3</span>
+                        Click <span class="highlight">Files</span> tab
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">4</span>
+                        Click <span class="highlight">Upload Document</span> button
+                    </div>
+                    <div class="workflow-step">
+                        <span class="workflow-step-num">5</span>
+                        OR: Navigate to <span class="highlight">Documents</span> (global) → Upload → Tag with project
+                    </div>
+                </div>
+
+                <div class="demo-title" style="margin-top: 32px;">✨ Key UX Principles Applied</div>
+                <div class="workflow-card">
+                    <strong>1. Progressive Disclosure</strong><br>
+                    Submenus hide complexity until needed, reducing cognitive load<br><br>
+                    
+                    <strong>2. Multiple Pathways</strong><br>
+                    Critical actions accessible via top bar AND sidebar navigation<br><br>
+                    
+                    <strong>3. Visual Hierarchy</strong><br>
+                    Grouped by workflow: Main → Work → Business → Insights → Settings<br><br>
+                    
+                    <strong>4. Contextual Navigation</strong><br>
+                    Breadcrumbs + tabs provide location awareness and related views<br><br>
+                    
+                    <strong>5. Action-Oriented Labels</strong><br>
+                    Clear verbs: "Create," "Upload," "View" vs ambiguous terms<br><br>
+                    
+                    <strong>6. Status Indicators</strong><br>
+                    Badges show pending items (12 projects, 8 tasks) for quick scanning
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentPage = 'dashboard';
+        let openSubmenus = new Set();
+
+        function toggleSubmenu(menuId) {
+            const submenu = document.getElementById(menuId + '-submenu');
+            const navItem = submenu.previousElementSibling;
+            const expandIcon = navItem.querySelector('.expand-icon');
+            
+            if (openSubmenus.has(menuId)) {
+                submenu.classList.remove('open');
+                expandIcon.classList.remove('open');
+                openSubmenus.delete(menuId);
+            } else {
+                submenu.classList.add('open');
+                expandIcon.classList.add('open');
+                openSubmenus.add(menuId);
+            }
+        }
+
+        function navigate(page) {
+            currentPage = page;
+            
+            // Update active states
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Show notification
+            showNotification(`Navigated to: ${page.replace('-', ' ').toUpperCase()}`);
+        }
+
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 80px;
+                right: 24px;
+                background: #2d3748;
+                color: white;
+                padding: 12px 20px;
+                border-radius: 8px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+                z-index: 1000;
+                animation: slideIn 0.3s ease;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 2500);
+        }
+
+        // Add animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
